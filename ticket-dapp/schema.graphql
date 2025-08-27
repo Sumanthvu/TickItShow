@@ -1,0 +1,8 @@
+type GreeterCreated @entity(immutable: true) {
+  id: Bytes!
+  greeterAddress: Bytes! # address
+  message: String! # string
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}

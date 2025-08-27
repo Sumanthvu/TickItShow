@@ -1,0 +1,8 @@
+{
+  "monad-testnet": {
+    "EventTicketing": {
+      "address": "0x611758b3333660452F13479105C0fe13c54eB93e",
+      "startBlock": 33471958
+    }
+  }
+}

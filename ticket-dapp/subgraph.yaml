@@ -1,0 +1,26 @@
+specVersion: 1.3.0
+indexerHints:
+  prune: auto
+schema:
+  file: ./schema.graphql
+dataSources:
+  - kind: ethereum
+    name: EventTicketing
+    network: monad-testnet
+    source:
+      address: "0x611758b3333660452F13479105C0fe13c54eB93e"
+      abi: EventTicketing
+      startBlock: 33471958
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      entities:
+        - GreeterCreated
+      abis:
+        - name: EventTicketing
+          file: ./abis/EventTicketing.json
+      eventHandlers:
+        - event: GreeterCreated(address,string)
+          handler: handleGreeterCreated
+      file: ./src/event-ticketing.ts
