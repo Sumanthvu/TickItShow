@@ -1,188 +1,81 @@
 import {
-  Approval as ApprovalEvent,
-  ApprovalForAll as ApprovalForAllEvent,
-  BatchMetadataUpdate as BatchMetadataUpdateEvent,
-  EventCreated as EventCreatedEvent,
-  LevelUp as LevelUpEvent,
-  MetadataUpdate as MetadataUpdateEvent,
-  OwnershipTransferred as OwnershipTransferredEvent,
-  SpecialOfferMinted as SpecialOfferMintedEvent,
-  StakeClaimed as StakeClaimedEvent,
-  TicketPurchased as TicketPurchasedEvent,
-  Transfer as TransferEvent
-} from "../generated/Contract/Contract"
-import {
-  Approval,
-  ApprovalForAll,
-  BatchMetadataUpdate,
   EventCreated,
-  LevelUp,
-  MetadataUpdate,
-  OwnershipTransferred,
-  SpecialOfferMinted,
-  StakeClaimed,
   TicketPurchased,
-  Transfer
-} from "../generated/schema"
+  LevelUp,
+  SpecialOfferMinted,
+} from "../generated/Contract/Contract";
+import {
+  Event,
+  Ticket,
+  User,
+} from "../generated/schema";
+import { BigInt, Address } from "@graphprotocol/graph-ts";
 
-export function handleApproval(event: ApprovalEvent): void {
-  let entity = new Approval(
-    event.transaction.hash.concatI32(event.logIndex.toI32())
-  )
-  entity.owner = event.params.owner
-  entity.approved = event.params.approved
-  entity.tokenId = event.params.tokenId
+export function handleEventCreated(event: EventCreated): void {
+  let entity = new Event(event.params.eventId.toString());
+  entity.eventId = event.params.eventId;
+  entity.organizer = event.params.organizer;
+  entity.soldTickets = BigInt.fromI32(0);
+  entity.stakesClaimed = false;
+  entity.stakeAmount = BigInt.fromI32(0);
+  // The following fields do not exist in the new EventCreated event, so they must be removed.
+  // entity.name = event.params.name;
+  // entity.description = event.params.description;
+  // entity.date = event.params.date;
+  // entity.venue = event.params.venue;
+  // entity.imageIPFS = event.params.imageIPFS;
+  // entity.totalTickets = event.params.totalTickets;
+  // entity.baseTicketPrice = event.params.baseTicketPrice;
 
-  entity.blockNumber = event.block.number
-  entity.blockTimestamp = event.block.timestamp
-  entity.transactionHash = event.transaction.hash
-
-  entity.save()
+  entity.save();
 }
 
-export function handleApprovalForAll(event: ApprovalForAllEvent): void {
-  let entity = new ApprovalForAll(
-    event.transaction.hash.concatI32(event.logIndex.toI32())
-  )
-  entity.owner = event.params.owner
-  entity.operator = event.params.operator
-  entity.approved = event.params.approved
+export function handleTicketPurchased(event: TicketPurchased): void {
+  let entity = new Ticket(event.params.ticketId.toString());
+  entity.ticketId = event.params.ticketId;
+  entity.eventId = event.params.eventId;
+  entity.ticketNumber = BigInt.fromI32(0);
+  entity.owner = event.params.buyer;
+  entity.pricePaid = event.params.price;
 
-  entity.blockNumber = event.block.number
-  entity.blockTimestamp = event.block.timestamp
-  entity.transactionHash = event.transaction.hash
-
-  entity.save()
+  let eventEntity = Event.load(event.params.eventId.toString());
+  if (eventEntity) {
+    eventEntity.soldTickets = eventEntity.soldTickets.plus(BigInt.fromI32(1));
+    eventEntity.save();
+  }
+  
+  entity.save();
 }
 
-export function handleBatchMetadataUpdate(
-  event: BatchMetadataUpdateEvent
-): void {
-  let entity = new BatchMetadataUpdate(
-    event.transaction.hash.concatI32(event.logIndex.toI32())
-  )
-  entity._fromTokenId = event.params._fromTokenId
-  entity._toTokenId = event.params._toTokenId
-
-  entity.blockNumber = event.block.number
-  entity.blockTimestamp = event.block.timestamp
-  entity.transactionHash = event.transaction.hash
-
-  entity.save()
+export function handleLevelUp(event: LevelUp): void {
+  let user = User.load(event.params.user.toHexString());
+  if (user == null) {
+    user = new User(event.params.user.toHexString());
+    user.ticketsBought = BigInt.fromI32(0);
+    user.specialOfferCount = BigInt.fromI32(0);
+    user.userTickets = [];
+  }
+  user.level = levelEnumToString(event.params.level);
+  user.save();
 }
 
-export function handleEventCreated(event: EventCreatedEvent): void {
-  let entity = new EventCreated(
-    event.transaction.hash.concatI32(event.logIndex.toI32())
-  )
-  entity.eventId = event.params.eventId
-  entity.organizer = event.params.organizer
-
-  entity.blockNumber = event.block.number
-  entity.blockTimestamp = event.block.timestamp
-  entity.transactionHash = event.transaction.hash
-
-  entity.save()
+export function handleSpecialOfferMinted(event: SpecialOfferMinted): void {
+  let user = User.load(event.params.user.toHexString());
+  if (user == null) {
+    user = new User(event.params.user.toHexString());
+    user.ticketsBought = BigInt.fromI32(0);
+    user.specialOfferCount = BigInt.fromI32(0);
+    user.userTickets = [];
+  }
+  user.specialOfferCount = user.specialOfferCount.plus(BigInt.fromI32(1));
+  user.save();
 }
 
-export function handleLevelUp(event: LevelUpEvent): void {
-  let entity = new LevelUp(
-    event.transaction.hash.concatI32(event.logIndex.toI32())
-  )
-  entity.user = event.params.user
-  entity.level = event.params.level
-
-  entity.blockNumber = event.block.number
-  entity.blockTimestamp = event.block.timestamp
-  entity.transactionHash = event.transaction.hash
-
-  entity.save()
-}
-
-export function handleMetadataUpdate(event: MetadataUpdateEvent): void {
-  let entity = new MetadataUpdate(
-    event.transaction.hash.concatI32(event.logIndex.toI32())
-  )
-  entity._tokenId = event.params._tokenId
-
-  entity.blockNumber = event.block.number
-  entity.blockTimestamp = event.block.timestamp
-  entity.transactionHash = event.transaction.hash
-
-  entity.save()
-}
-
-export function handleOwnershipTransferred(
-  event: OwnershipTransferredEvent
-): void {
-  let entity = new OwnershipTransferred(
-    event.transaction.hash.concatI32(event.logIndex.toI32())
-  )
-  entity.previousOwner = event.params.previousOwner
-  entity.newOwner = event.params.newOwner
-
-  entity.blockNumber = event.block.number
-  entity.blockTimestamp = event.block.timestamp
-  entity.transactionHash = event.transaction.hash
-
-  entity.save()
-}
-
-export function handleSpecialOfferMinted(event: SpecialOfferMintedEvent): void {
-  let entity = new SpecialOfferMinted(
-    event.transaction.hash.concatI32(event.logIndex.toI32())
-  )
-  entity.user = event.params.user
-
-  entity.blockNumber = event.block.number
-  entity.blockTimestamp = event.block.timestamp
-  entity.transactionHash = event.transaction.hash
-
-  entity.save()
-}
-
-export function handleStakeClaimed(event: StakeClaimedEvent): void {
-  let entity = new StakeClaimed(
-    event.transaction.hash.concatI32(event.logIndex.toI32())
-  )
-  entity.eventId = event.params.eventId
-  entity.organizer = event.params.organizer
-  entity.amount = event.params.amount
-
-  entity.blockNumber = event.block.number
-  entity.blockTimestamp = event.block.timestamp
-  entity.transactionHash = event.transaction.hash
-
-  entity.save()
-}
-
-export function handleTicketPurchased(event: TicketPurchasedEvent): void {
-  let entity = new TicketPurchased(
-    event.transaction.hash.concatI32(event.logIndex.toI32())
-  )
-  entity.ticketId = event.params.ticketId
-  entity.eventId = event.params.eventId
-  entity.buyer = event.params.buyer
-  entity.price = event.params.price
-
-  entity.blockNumber = event.block.number
-  entity.blockTimestamp = event.block.timestamp
-  entity.transactionHash = event.transaction.hash
-
-  entity.save()
-}
-
-export function handleTransfer(event: TransferEvent): void {
-  let entity = new Transfer(
-    event.transaction.hash.concatI32(event.logIndex.toI32())
-  )
-  entity.from = event.params.from
-  entity.to = event.params.to
-  entity.tokenId = event.params.tokenId
-
-  entity.blockNumber = event.block.number
-  entity.blockTimestamp = event.block.timestamp
-  entity.transactionHash = event.transaction.hash
-
-  entity.save()
+// Helper function to map enum to string
+function levelEnumToString(level: i32): string {
+  if (level === 1) return "Bronze";
+  if (level === 2) return "Silver";
+  if (level === 3) return "Gold";
+  if (level === 4) return "Platinum";
+  return "None";
 }

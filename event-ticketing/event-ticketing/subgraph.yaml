@@ -16,41 +16,19 @@ dataSources:
       apiVersion: 0.0.9
       language: wasm/assemblyscript
       entities:
-        - Approval
-        - ApprovalForAll
-        - BatchMetadataUpdate
-        - EventCreated
-        - LevelUp
-        - MetadataUpdate
-        - OwnershipTransferred
-        - SpecialOfferMinted
-        - StakeClaimed
-        - TicketPurchased
-        - Transfer
+        - Event
+        - Ticket
+        - User
       abis:
         - name: Contract
           file: ./abis/Contract.json
       eventHandlers:
-        - event: Approval(indexed address,indexed address,indexed uint256)
-          handler: handleApproval
-        - event: ApprovalForAll(indexed address,indexed address,bool)
-          handler: handleApprovalForAll
-        - event: BatchMetadataUpdate(uint256,uint256)
-          handler: handleBatchMetadataUpdate
         - event: EventCreated(indexed uint256,indexed address)
           handler: handleEventCreated
-        - event: LevelUp(indexed address,uint8)
-          handler: handleLevelUp
-        - event: MetadataUpdate(uint256)
-          handler: handleMetadataUpdate
-        - event: OwnershipTransferred(indexed address,indexed address)
-          handler: handleOwnershipTransferred
-        - event: SpecialOfferMinted(indexed address)
-          handler: handleSpecialOfferMinted
-        - event: StakeClaimed(indexed uint256,indexed address,uint256)
-          handler: handleStakeClaimed
         - event: TicketPurchased(indexed uint256,indexed uint256,indexed address,uint256)
           handler: handleTicketPurchased
-        - event: Transfer(indexed address,indexed address,indexed uint256)
-          handler: handleTransfer
+        - event: LevelUp(indexed address,uint8)
+          handler: handleLevelUp
+        - event: SpecialOfferMinted(indexed address)
+          handler: handleSpecialOfferMinted
       file: ./src/contract.ts
