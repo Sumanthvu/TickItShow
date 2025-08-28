@@ -8,9 +8,9 @@ import {
 } from "matchstick-as/assembly/index"
 import { Address, BigInt } from "@graphprotocol/graph-ts"
 import { Approval } from "../generated/schema"
-import { Approval as ApprovalEvent } from "../generated/EventTicketing/EventTicketing"
-import { handleApproval } from "../src/event-ticketing"
-import { createApprovalEvent } from "./event-ticketing-utils"
+import { Approval as ApprovalEvent } from "../generated/Contract/Contract"
+import { handleApproval } from "../src/contract"
+import { createApprovalEvent } from "./contract-utils"
 
 // Tests structure (matchstick-as >=0.5.0)
 // https://thegraph.com/docs/en/subgraphs/developing/creating/unit-testing-framework/#tests-structure

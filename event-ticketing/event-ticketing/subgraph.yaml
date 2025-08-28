@@ -5,11 +5,11 @@ schema:
   file: ./schema.graphql
 dataSources:
   - kind: ethereum
-    name: EventTicketing
-    network: monad-testnet
+    name: Contract
+    network: sepolia
     source:
-      address: "0x0b7a339433652fb27975747f982106578fc5f8b1"
-      abi: EventTicketing
+      address: "0x1eb92bbf41f6e63e5f5c79dcbb038ee866cdfc17"
+      abi: Contract
       startBlock: 9077647
     mapping:
       kind: ethereum/events
@@ -28,8 +28,8 @@ dataSources:
         - TicketPurchased
         - Transfer
       abis:
-        - name: EventTicketing
-          file: ./abis/EventTicketing.json
+        - name: Contract
+          file: ./abis/Contract.json
       eventHandlers:
         - event: Approval(indexed address,indexed address,indexed uint256)
           handler: handleApproval
@@ -53,4 +53,4 @@ dataSources:
           handler: handleTicketPurchased
         - event: Transfer(indexed address,indexed address,indexed uint256)
           handler: handleTransfer
-      file: ./src/event-ticketing.ts
+      file: ./src/contract.ts

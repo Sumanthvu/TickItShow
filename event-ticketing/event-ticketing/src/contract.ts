@@ -10,7 +10,7 @@ import {
   StakeClaimed as StakeClaimedEvent,
   TicketPurchased as TicketPurchasedEvent,
   Transfer as TransferEvent
-} from "../generated/EventTicketing/EventTicketing"
+} from "../generated/Contract/Contract"
 import {
   Approval,
   ApprovalForAll,

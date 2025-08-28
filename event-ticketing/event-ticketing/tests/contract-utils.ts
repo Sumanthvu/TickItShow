@@ -12,7 +12,7 @@ import {
   StakeClaimed,
   TicketPurchased,
   Transfer
-} from "../generated/EventTicketing/EventTicketing"
+} from "../generated/Contract/Contract"
 
 export function createApprovalEvent(
   owner: Address,
