@@ -4,7 +4,7 @@ indexerHints:
 schema:
   file: ./schema.graphql
 dataSources:
-  - kind: ethereum
+  - kind: ethereum/contract
     name: EventTicketing
     network: monad-testnet
     source:
@@ -16,11 +16,19 @@ dataSources:
       apiVersion: 0.0.9
       language: wasm/assemblyscript
       entities:
-        - GreeterCreated
+        - Event
+        - Ticket
+        - User
       abis:
         - name: EventTicketing
           file: ./abis/EventTicketing.json
       eventHandlers:
-        - event: GreeterCreated(address,string)
-          handler: handleGreeterCreated
+        - event: EventCreated(indexed uint256,indexed address)
+          handler: handleEventCreated
+        - event: TicketPurchased(indexed uint256,indexed uint256,indexed address,uint256)
+          handler: handleTicketPurchased
+        - event: LevelUp(indexed address,uint8)
+          handler: handleLevelUp
+        - event: SpecialOfferMinted(indexed address)
+          handler: handleSpecialOfferMinted
       file: ./src/event-ticketing.ts

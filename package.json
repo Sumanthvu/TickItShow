@@ -9,6 +9,7 @@
     "@testing-library/user-event": "^13.5.0",
     "@wagmi/core": "^2.20.2",
     "ethers": "^6.15.0",
+    "graphql": "^16.11.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-router-dom": "^7.8.2",
